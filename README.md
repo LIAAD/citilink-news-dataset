@@ -157,12 +157,6 @@ python scripts/validate_samples.py
 
 The tasks have different record coverage. Do not assume a segment with a newsworthiness label necessarily has a synthetic reference, or vice versa, without verifying the actual identifiers.
 
-## Data partitioning and reproducibility
-
-The original experimental components were partitioned for their respective learning tasks, with **meeting-level partitioning for newsworthiness assessment** and **segment-level partitioning for news generation**. The complete 2,885-pair generation corpus does not automatically inherit the historical train/validation/test assignment used with the 2,769-pair snapshot. The public sample files do not reproduce the training, validation and test partitions. Dataset-specific split manifests, run configurations, and full model evaluation should be obtained from the corresponding experiment release rather than inferred from the samples.
-
-For details on dataset versions, preprocessing, source-text handling, and publication boundaries, see [Reproducibility](docs/REPRODUCIBILITY.md).
-
 ## Source dataset
 
 CitiLink-News is derived from **CitiLink-Minutes**, which provides the meeting documents and discussion-subject segmentation:
@@ -175,7 +169,7 @@ CitiLink-News is derived from **CitiLink-Minutes**, which provides the meeting d
 
 **Only illustrative, reviewed sample records are shared on this GitHub repository.** The complete dataset is intended for institutional hosting and long-term preservation through the **INESC TEC Research Data Repository (RDM)**, subject to scientific, legal, and data-governance review. A definitive RDM DOI and access conditions will be added when confirmed.
 
-The source CitiLink-Minutes resource has its own licence and redistribution conditions. In particular, its repository identifies **CC BY-NC-ND 4.0** for the underlying resource; do not assume that this repository grants a new unrestricted licence to derivative data. **No licence is asserted here for the unreleased complete CitiLink-News dataset.** See [Data availability](DATA_AVAILABILITY.md).
+The source CitiLink-Minutes resource has its own licence and redistribution conditions. In particular, its repository identifies **CC BY-NC-ND 4.0** for the underlying resource; do not assume that this repository grants a new unrestricted licence to derivative data. 
 
 ## Ethics and limitations
 

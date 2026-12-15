@@ -19,8 +19,6 @@ CitiLink-News contains two complementary components. The figures below describe 
 
 The newsworthiness sample includes original Portuguese source excerpts and numeric labels. The generation sample includes Portuguese source excerpts and synthetic news references. **The complete generation dataset is defined as 2,885 source–reference pairs covering all 120 municipal meeting minutes. All 2,885 news references in the final dataset are generated using Google Gemini 2.5 Pro**, under source-constrained instructions and a consistent structured output schema. Each source segment is associated with exactly one synthetic news reference.
 
-The original experimental snapshot comprised 2,769 segment–reference pairs from 116 meeting minutes. The complete dataset extends source coverage to 120 minutes and 2,885 segments. These corpus versions are distinguished for reproducibility; the expanded corpus must not be interpreted as the experimental dataset used in the original reported evaluation.
-
 The GitHub repository remains a **sample and documentation release**. The complete dataset and its final per-record provenance will be distributed only through the institutional channel after release validation. Synthetic references are model-generated research resources, **not journalist-verified gold-standard articles**.
 
 ## Repository structure

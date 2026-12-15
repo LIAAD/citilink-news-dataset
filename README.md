@@ -78,7 +78,7 @@ The final generation component comprises **2,885 source-segment–reference pair
 | `lead` | Main factual lead | Non-empty string |
 | `corpo` | News body | Non-empty string |
 
-The final corpus edition covers an additional 116 segments, giving 2,885 aligned pairs from 120 minutes. Dataset version information, the generation model identifier, the source `segment_id`, and prompt provenance support traceability. The expanded references are a corpus extension and do not retroactively alter the training or evaluation results reported for the experimental snapshot.
+The final corpus edition covers, giving 2,885 aligned pairs from 120 minutes. Dataset version information, the generation model identifier, the source `segment_id`, and prompt provenance support traceability. The expanded references are a corpus extension and do not retroactively alter the training or evaluation results reported for the experimental snapshot.
 
 These texts are **synthetic research references**. They may contain omissions or unsupported claims and should be compared against their corresponding source segments before any editorial use. No claim is made that every reference has been independently fact-checked by a journalist.
 

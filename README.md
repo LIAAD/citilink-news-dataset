@@ -1,254 +1,206 @@
-# CitiLink-News
+# CitiLink-News: A Dataset for Newsworthiness Modelling and News Generation
 
-**CitiLink-News** is a dataset for studying the newsworthiness of discussion subjects in Portuguese municipal council meeting minutes and the generation of texts in news format from those subjects.
+CitiLink-News extends [CitiLink-Minutes](https://github.com/INESCTEC/citilink-dataset) with resources for assessing the newsworthiness of topics discussed in Portuguese municipal council meetings and studying the generation of local news drafts. Its unit of analysis is a **discussion-subject segment**, not an entire meeting document.
 
-It is derived from discussion-subject segments previously identified in **CitiLink-Minutes**. The unit of analysis is therefore a **segment corresponding to a discussion subject**, rather than a complete municipal meeting minute.
+![CitiLink-News dataset overview: annotated segments, newsworthiness modelling, and news draft generation](assets/citilink-news-overview.png)
 
-> **Repository scope**
->
-> This GitHub repository contains **documentation and a small sample only**.  
-> The complete CitiLink-News dataset is **not distributed through GitHub**. Its full release will be handled through the **INESC TEC Research Data Repository (RDM)** after the corresponding scientific, legal and data-governance review.
+*Figure 1. CitiLink-News coverage in the final dataset edition: human newsworthiness annotations and synthetic news references for the full source corpus.*
+
+> **Repository scope:** This public repository contains documentation and a small set of illustrative records. It does **not** contain the complete dataset. The resource is being prepared for institutional distribution and preservation; access and licensing for the full data must be confirmed before release.
 
 ## Dataset overview
 
-CitiLink-News contains two complementary components that were created for different experimental purposes.
+CitiLink-News contains two complementary components. The figures below describe the **complete-dataset specification**. The components differ in annotation coverage: newsworthiness labels are available for a subset of segments, whereas the generation layer is designed to cover the full CitiLink-Minutes source corpus. These figures describe the complete dataset rather than the six illustrative records distributed in this GitHub repository.
 
-### 1. Newsworthiness component
+| Component | Full-release records | Source meeting minutes | Target |
+| --- | ---: | ---: | --- |
+| Newsworthiness | **1,207** segments with a final human binary annotation | **53** | Binary newsworthiness, seven ordinal news values, and a Public Interest Index (IIP) |
+| News generation | **2,885** segment–synthetic reference pairs | **120** | Structured local news drafts |
 
-This component supports the computational modelling of newsworthiness.
+The newsworthiness sample includes original Portuguese source excerpts and numeric labels. The generation sample includes Portuguese source excerpts and synthetic news references. **The complete generation dataset is defined as 2,885 source–reference pairs covering all 120 municipal meeting minutes. All 2,885 news references in the final dataset are generated using Google Gemini 2.5 Pro**, under source-constrained instructions and a consistent structured output schema. Each source segment is associated with exactly one synthetic news reference.
 
-It contains **1,207 segments from 53 municipal meeting minutes with final binary newsworthiness labels**. Each labelled segment is associated with:
+The original experimental snapshot comprised 2,769 segment–reference pairs from 116 meeting minutes. The complete dataset extends source coverage to 120 minutes and 2,885 segments. These corpus versions are distinguished for reproducibility; the expanded corpus must not be interpreted as the experimental dataset used in the original reported evaluation.
 
-- a binary newsworthiness decision (`binary_label`):
-  - `0` — non-newsworthy
-  - `1` — newsworthy
-- seven news values, each annotated on an ordinal scale from **1 to 5**:
-  - `relevancia`
-  - `proximidade`
-  - `novidade`
-  - `atualidade`
-  - `continuidade`
-  - `notoriedade`
-  - `negatividade`
-- a weighted **Public Interest Index (IIP)** in the interval `[0, 1]`.
+The GitHub repository remains a **sample and documentation release**. The complete dataset and its final per-record provenance will be distributed only through the institutional channel after release validation. Synthetic references are model-generated research resources, **not journalist-verified gold-standard articles**.
 
-The binary decision is a **separate human annotation**. It is not obtained by thresholding the news values or the IIP.
+## Repository structure
 
-The IIP aggregates the seven news values using the following weights:
+```text
+citilink-news-dataset/
+├── README.md
+├── DATA_AVAILABILITY.md
+├── .gitignore
+├── assets/
+│   └── citilink-news-overview.png
+├── docs/
+│   ├── citilink_news_annotation_guidelines_v1.0_English.pdf
+│   ├── ANNOTATION.md
+│   ├── DATASET_CARD.md
+│   ├── DATA_DICTIONARY.md
+│   └── REPRODUCIBILITY.md
+├── sample_data/
+│   ├── newsworthiness_sample.jsonl
+│   └── generation_sample.jsonl
+└── scripts/
+    └── validate_samples.py
+```
 
-| News value | Weight |
-|---|---:|
-| Relevância | 30% |
-| Proximidade | 20% |
-| Novidade | 15% |
-| Atualidade | 10% |
-| Continuidade | 10% |
-| Notoriedade | 10% |
-| Negatividade | 5% |
+## Newsworthiness annotations
 
-Each 1–5 score is first mapped to `[0, 1]` and then combined using the weights above.
+The newsworthiness component contains **1,207 segments with final binary labels** drawn from **53 municipal meeting minutes**. The binary label is a human assessment made independently from the ordinal scores:
 
-### 2. Generation component
+- `0` — non-newsworthy;
+- `1` — newsworthy.
 
-This component supports experiments on the generation of texts in news format.
+Seven *news values* are assessed on a **1–5 ordinal scale** (higher values indicate greater strength of the property):
 
-It contains **2,769 segment–reference pairs from 116 municipal meeting minutes**. Each segment is associated with a **synthetic reference news text produced with Gemini 2.5 Pro**.
+| News value | JSON field | Weight in IIP |
+| --- | --- | ---: |
+| Relevance | `relevancia` | 30% |
+| Proximity | `proximidade` | 20% |
+| Novelty | `novidade` | 15% |
+| Timeliness | `atualidade` | 10% |
+| Continuity | `continuidade` | 10% |
+| Prominence | `notoriedade` | 10% |
+| Negativity | `negatividade` | 5% |
 
-The reference structure contains:
+The **Public Interest Index (IIP)** aggregates the scores after normalising each available 1–5 score to `[0, 1]` as `(score − 1) / 4`, then applying the stated weights. A complete seven-value profile yields an index in `[0, 1]`. **The binary annotation is not computed by thresholding IIP.** The completeness of the ordinal annotations may differ from that of the binary labels; the published sample records have all seven values.
 
-- `antetitulo`
-- `titulo`
-- `superlead`
-- `lead`
-- `corpo`
+See the [annotation methodology](docs/ANNOTATION.md) and [full English guidelines](docs/citilink_news_annotation_guidelines_v1.0_English.pdf).
 
-`titulo`, `lead` and `corpo` are the required fields. `antetitulo` and `superlead` may be empty.
+## News generation references
 
-The synthetic references are intended to provide a common experimental target for comparing generation models. They must **not** be interpreted as individually journalist-validated gold-standard news articles.
+The final generation component comprises **2,885 source-segment–reference pairs from 120 municipal meeting minutes**, corresponding to **all 2,885 segments in the final CitiLink-Minutes source corpus**. **Every news reference in the final edition is generated with Google Gemini 2.5 Pro.** The generation follows source-grounded instructions that require neutral, factual news drafts and prohibit introducing unsupported details. Each output follows a five-field news format:
 
-## Why the two components have different sizes
+| Field | Role | Required content |
+| --- | --- | --- |
+| `antetitulo` | Optional short topic line | May be an empty string |
+| `titulo` | Informative headline | Non-empty string |
+| `superlead` | Optional additional context | May be an empty string |
+| `lead` | Main factual lead | Non-empty string |
+| `corpo` | News body | Non-empty string |
 
-The two components were produced for different tasks and do not cover the same subset of CitiLink-Minutes.
+The initial research experiments used a snapshot of 2,769 references from 116 minutes. The final corpus edition covers an additional 116 segments, giving 2,885 aligned pairs from 120 minutes. Dataset version information, the generation model identifier, the source `segment_id`, and prompt provenance support traceability. The expanded references are a corpus extension and do not retroactively alter the training or evaluation results reported for the experimental snapshot.
 
-The **newsworthiness component** is based on the subset of segments that received human newsworthiness annotations. The **generation component** was created over a broader set of available segments from 116 meeting minutes.
-
-Consequently, the number of synthetic reference news texts is larger than the number of segments with final human binary newsworthiness labels.
-
-## Relationship with CitiLink-Minutes
-
-CitiLink-News builds on the segmentation and municipal-meeting structure provided by **CitiLink-Minutes**.
-
-CitiLink-Minutes:
-
-- contains the municipal meeting minutes and their multilayer annotations;
-- defines the boundaries of the discussion subjects used here as segments;
-- provides the source document structure from which CitiLink-News was derived.
-
-Official CitiLink-Minutes repository:
-
-https://github.com/INESCTEC/citilink-dataset
-
-CitiLink-Minutes dataset DOI:
-
-https://doi.org/10.25747/7KG6-1K22
+These texts are **synthetic research references**. They may contain omissions or unsupported claims and should be compared against their corresponding source segments before any editorial use. No claim is made that every reference has been independently fact-checked by a journalist.
 
 ## Sample data
 
-The repository contains three illustrative records for each component:
+This repository provides **three illustrative examples per component**, using the same `segment_id` values in both files where records correspond. The existing public examples are preserved.
 
-```text
-sample_data/
-├── newsworthiness_sample.jsonl
-└── generation_sample.jsonl
-```
+- [`sample_data/newsworthiness_sample.jsonl`](sample_data/newsworthiness_sample.jsonl)
+- [`sample_data/generation_sample.jsonl`](sample_data/generation_sample.jsonl)
 
-The same segment identifiers are used in the two sample files when a segment is represented in both components. This makes it possible to inspect how the same source segment is represented for the two tasks.
+Both files use **JSON Lines**: one UTF-8 JSON object per line. Text and generated news content are in European Portuguese. Field names follow the published data format and are not translated, to preserve machine readability and compatibility.
 
-These files are **illustrative samples only** and are not intended to reproduce the complete dataset.
-
-### Newsworthiness sample schema
-
-Example structure:
+### Newsworthiness record
 
 ```json
 {
-  "segment_id": "string",
-  "minute_id": "string",
-  "municipality": "string",
-  "begin": 0,
-  "end": 0,
-  "text": "string",
-  "theme": "string",
+  "segment_id": "Alandroal_cm_001_2024-01-03_json_0001_2313_3835",
+  "minute_id": "Alandroal_cm_001_2024-01-03.json",
+  "municipality": "Alandroal",
+  "begin": 2313,
+  "end": 3835,
+  "text": "[Portuguese discussion-subject excerpt]",
+  "theme": "[Portuguese discussion subject]",
   "news_values": {
-    "relevancia": 1,
-    "proximidade": 1,
-    "novidade": 1,
+    "relevancia": 5,
+    "proximidade": 4,
+    "novidade": 4,
     "atualidade": 1,
-    "continuidade": 1,
-    "notoriedade": 1,
+    "continuidade": 5,
+    "notoriedade": 5,
     "negatividade": 1
   },
-  "iip": 0.0,
-  "binary_label": 0
+  "iip": 0.7625,
+  "binary_label": 1
 }
 ```
 
-### Generation sample schema
-
-Example structure:
+### Generation record
 
 ```json
 {
-  "segment_id": "string",
-  "minute_id": "string",
-  "municipality": "string",
-  "date": "YYYY-MM-DD",
-  "begin": 0,
-  "end": 0,
-  "text": "string",
-  "theme": "string",
+  "segment_id": "Alandroal_cm_001_2024-01-03_json_0001_2313_3835",
+  "minute_id": "Alandroal_cm_001_2024-01-03.json",
+  "municipality": "Alandroal",
+  "date": "2024-01-03",
+  "begin": 2313,
+  "end": 3835,
+  "text": "[Portuguese discussion-subject excerpt]",
+  "theme": "[Portuguese discussion subject]",
   "reference_news": {
-    "antetitulo": "string",
-    "titulo": "string",
-    "superlead": "string",
-    "lead": "string",
-    "corpo": "string"
+    "antetitulo": "[optional topic line]",
+    "titulo": "[headline]",
+    "superlead": "[optional contextual summary]",
+    "lead": "[main factual lead]",
+    "corpo": "[news body]"
   }
 }
 ```
 
+These JSON blocks document the **structure**, not verbatim dataset entries. The actual sample values are in the linked JSONL files. For fields, types and constraints, see the [data dictionary](docs/DATA_DICTIONARY.md).
 
-## Public sample
+Run the sample validation script with Python 3 (no additional dependencies):
 
-The files under `sample_data/` are **illustrative public samples**. The selected records were reviewed before inclusion in this repository, and personal names or obvious personal identifiers present in the sample text were replaced with neutral placeholders such as `[PESSOA]` and `[IDENTIFICADOR]`.
+```bash
+python scripts/validate_samples.py
+```
 
-Municipality names and public or institutional entities were preserved because they are part of the documentary and experimental context. The complete dataset is not distributed through GitHub and will be subject to the corresponding institutional, legal and data-governance review before publication in the INESC TEC Research Data Repository (RDM).
+## Identifiers, dates, and alignment
 
-## Annotation guidelines
+- `segment_id` uniquely identifies a discussion-subject segment within the source segmentation; it is the join key across task-specific records.
+- `minute_id` identifies the original meeting-minutes document.
+- `municipality` identifies the source municipality.
+- `date`, when present, is a meeting date in **ISO 8601** format (`YYYY-MM-DD`), **not necessarily the date of the events narrated in the segment**.
+- `begin` and `end` are source-span offsets recorded by the upstream segmentation; avoid recalculating them after redacting or modifying sample text.
+- Some source identifiers contain an embedded date and an extension such as `.json`. Treat identifiers as opaque strings when joining datasets.
 
-The newsworthiness annotation guidelines used in CitiLink-News are available here:
+The tasks have different record coverage. Do not assume a segment with a newsworthiness label necessarily has a synthetic reference, or vice versa, without verifying the actual identifiers.
 
-- [CitiLink-News Annotation Guidelines — Version 1.0](docs/citilink_news_annotation_guidelines_v1.0_English.pdf)
+## Data partitioning and reproducibility
 
-They define the unit of analysis, the seven news values and their 1–5 scales, and the independent binary newsworthiness decision.
+The original experimental components were partitioned for their respective learning tasks, with **meeting-level partitioning for newsworthiness assessment** and **segment-level partitioning for news generation**. The complete 2,885-pair generation corpus does not automatically inherit the historical train/validation/test assignment used with the 2,769-pair snapshot. The public sample files do not reproduce the training, validation and test partitions. Dataset-specific split manifests, run configurations, and full model evaluation should be obtained from the corresponding experiment release rather than inferred from the samples.
 
-The annotation guidelines for the source CitiLink-Minutes resource are available in its official repository:
+For details on dataset versions, preprocessing, source-text handling, and publication boundaries, see [Reproducibility](docs/REPRODUCIBILITY.md).
 
-- https://github.com/INESCTEC/citilink-dataset/blob/master/docs/citilink_annotation_guidelines.pdf
+## Source dataset
 
-## Full dataset access
+CitiLink-News is derived from **CitiLink-Minutes**, which provides the meeting documents and discussion-subject segmentation:
 
-The complete CitiLink-News dataset is **not hosted in this repository**.
+- [CitiLink-Minutes GitHub repository](https://github.com/INESCTEC/citilink-dataset)
+- [CitiLink-Minutes RDM record](https://doi.org/10.25747/7KG6-1K22)
+- [CitiLink-Minutes annotation guidelines](https://github.com/INESCTEC/citilink-dataset/blob/master/docs/citilink_annotation_guidelines.pdf)
 
-The complete resource is intended to be deposited in the **INESC TEC Research Data Repository (RDM)** after validation by the project team and the applicable legal/data-governance process.
+## Availability, access, and licensing
 
-The definitive RDM DOI, access conditions and citation information should be added to this README when that process is complete.
+**Only illustrative, reviewed sample records are shared on this GitHub repository.** The complete dataset is intended for institutional hosting and long-term preservation through the **INESC TEC Research Data Repository (RDM)**, subject to scientific, legal, and data-governance review. A definitive RDM DOI and access conditions will be added when confirmed.
 
-## Access and licensing
+The source CitiLink-Minutes resource has its own licence and redistribution conditions. In particular, its repository identifies **CC BY-NC-ND 4.0** for the underlying resource; do not assume that this repository grants a new unrestricted licence to derivative data. **No licence is asserted here for the unreleased complete CitiLink-News dataset.** See [Data availability](DATA_AVAILABILITY.md).
 
-CitiLink-News is derived from CitiLink-Minutes and includes annotations and synthetic references created for the newsworthiness and generation tasks.
+## Ethics and limitations
 
-The **final access and licensing conditions for the complete CitiLink-News dataset will be defined in the INESC TEC RDM record** following institutional review.
-
-The underlying CitiLink-Minutes resource is distributed under the **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)** licence and is subject to the access conditions described in its official repository and RDM record.
-
-This repository should therefore not be interpreted as granting access to, or defining the final licence of, the complete CitiLink-News dataset.
+- Source segments are excerpts of municipal meeting minutes and may refer to people, organisations, public decisions and events. Public availability of the source does not remove privacy or data-protection obligations.
+- Public sample records have been curated, including neutral placeholders for certain personal identifiers, while preserving the original field structure.
+- Newsworthiness assessments are context-dependent judgements; ordinal dimensions and the final binary decision are distinct annotation outputs.
+- Automatically generated reference news texts may contain factual errors. Editorial review and verification remain necessary.
+- Corpus coverage is limited to the collected municipal meeting minutes; results should not be assumed to generalise to every municipality, time period or kind of news.
+- Input-length limits may truncate long segments in some downstream models; model evaluations should specify tokenisation and truncation policies.
 
 ## Citation
 
-The definitive citation for CitiLink-News will be added after publication of the complete dataset in the INESC TEC RDM.
-
-Because CitiLink-News is derived from CitiLink-Minutes, users should also cite the source dataset:
-
-```bibtex
-@dataset{citilink2025,
-  author      = {Ricardo Campos and Ana Filipa Pacheco and Ana Luísa Fernandes and
-                 Inês Cantante and Rute Rebouças and Luís Filipe Cunha and José Isidro and
-                 José Evans and Miguel Marques and Rodrigo Batista and Evelin Amorim and
-                 Alípio Jorge and Nuno Guimarães and Sérgio Nunes and António Leal and
-                 Purificação Silvano},
-  title       = {CitiLink-Minutes: A Multilayer Annotated Dataset of Municipal Meeting Minutes},
-  year        = {2025},
-  doi         = {10.25747/7KG6-1K22},
-  url         = {https://doi.org/10.25747/7KG6-1K22},
-  institution = {INESC TEC}
-}
-```
-
-Associated paper:
-
-```bibtex
-@inproceedings{citilinkminutes2026,
-  author    = {Ricardo Campos and Ana Filipa Pacheco and Ana Luísa Fernandes and
-               Inês Cantante and Rute Rebouças and Luís Filipe Cunha and José Isidro and
-               José Evans and Miguel Marques and Rodrigo Batista and Evelin Amorim and
-               Alípio Jorge and Nuno Guimarães and Sérgio Nunes and António Leal and
-               Purificação Silvano},
-  title     = {CitiLink-Minutes: A Multilayer Annotated Dataset of Municipal Meeting Minutes},
-  booktitle = {Advances in Information Retrieval},
-  year      = {2026},
-  pages     = {511--527},
-  publisher = {Springer Nature Switzerland},
-  doi       = {10.1007/978-3-032-21321-1_56},
-  url       = {https://doi.org/10.1007/978-3-032-21321-1_56}
-}
-```
+The definitive CitiLink-News citation will be provided with the institutional dataset release. Until then, cite this repository with its access date and acknowledge the CitiLink-Minutes source dataset. For CitiLink-Minutes bibliographic metadata, consult its [official repository](https://github.com/INESCTEC/citilink-dataset) and [DOI](https://doi.org/10.25747/7KG6-1K22).
 
 ## Project and acknowledgements
 
-CitiLink-News was developed in the context of the **CitiLink — Enhancing Municipal Transparency and Citizen Engagement through AI: From Unstructured to Structured Data** project and as part of the Master's dissertation of **Tassia da Silva de Carvalho**, under the scientific supervision of Ricardo Campos and co-supervision of Purificação Silvano.
+CitiLink-News was developed in the context of **CitiLink — Enhancing Municipal Transparency and Citizen Engagement through AI: From Unstructured to Structured Data**, with contributions from **INESC TEC**, the **University of Beira Interior**, and the **University of Porto**. The dataset was also developed as part of the Master's dissertation of **Tassia da Silva de Carvalho**, supervised by **Ricardo Campos** and co-supervised by **Purificação Silvano**.
 
-The annotation work combines contributions from computer science, linguistics and communication/journalism research. The CitiLink-News annotation guidelines were prepared by Purificação Silvano, Sara Nerea, Raquel Sequeira, Inês Cantante, Rute Rebouças and Ricardo Campos.
+The annotation guidelines acknowledge contributions from **Purificação Silvano, Sara Nerea, Raquel Sequeira, Inês Cantante, Rute Rebouças, and Ricardo Campos**.
 
-CitiLink project:
-
-https://citilink.inesctec.pt/
-
-This work was developed with the participation of **INESC TEC**, including the **NLP & IR** research group, and the University of Beira Interior and University of Porto.
-
+- [CitiLink project](https://citilink.inesctec.pt/)
+- [GenLocalNews demonstration](https://genlocalnews.inesctec.pt/)
 
 ## Contact
 
-For questions regarding CitiLink and the dataset publication process:
-
-**citilink@inesctec.pt**
+For dataset publication and CitiLink-related enquiries: **citilink@inesctec.pt**.
